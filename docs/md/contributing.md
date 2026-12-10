@@ -460,6 +460,34 @@ log.Error().Err(err).Msg("Error occurred")
 
 Use the appropriate logger for each project. Never use `console.log` (module) or `fmt.Println` (relay) directly.
 
+## Dependency inventory
+
+The repository commits a CycloneDX 1.6 software bill of materials in
+`sbom.cdx.json`. After updating dependencies and their lockfiles, regenerate and
+check it from the repository root with Ruby and the Go version in
+`go-relay/go.mod`.
+
+```sh
+ruby scripts/sbom.rb
+ruby scripts/sbom.rb --check
+```
+
+Commit the inventory with its dependency inputs. The `cyclonedx-sbom` check
+compares the committed file with a fresh inventory and rejects a missing file,
+stale content, or inconsistent dependency inputs.
+
+The inventory lists selected Go modules and the npm packages locked for the
+root test tooling, frontend, documentation site, and pnpm bootstrap. It
+includes transitive, development, optional, and platform-specific packages.
+It records source lockfiles and npm package hashes. It represents a source
+inventory and omits the resolved dependency graph, containers, OS packages,
+and services provisioned outside the repository.
+
+Release tags stamp versions and regenerate the API documentation in the tagged
+checkout used for the build and release artifacts. Submit lasting version or
+documentation changes to the default branch through a pull request. Stamping
+only the project version in `package.json` leaves the inventory valid.
+
 ## Pull Request Guidelines
 
 ### Before Submitting
